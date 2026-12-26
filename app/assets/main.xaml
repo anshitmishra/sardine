@@ -1,0 +1,298 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" AllowDrop="True" Background="Transparent">
+  <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="196"/>
+    <ColumnDefinition/>
+  </Grid.ColumnDefinitions>
+  <DockPanel Margin="0,8,0,14">
+    <StackPanel DockPanel.Dock="Bottom">
+      <RadioButton x:Name="NSettings" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE713;"
+          Content="Settings"/>
+      <RadioButton x:Name="NAbout" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE946;" Content="About"/>
+    </StackPanel>
+    <StackPanel>
+      <RadioButton x:Name="NCompress" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE73F;"
+          Content="Compress" IsChecked="True"/>
+      <RadioButton x:Name="NArchive" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE8DA;"
+          Content="Open archive"/>
+      <RadioButton x:Name="NHistory" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE81C;" Content="History"/>
+    </StackPanel>
+  </DockPanel>
+  <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}"
+      BorderThickness="1,1,0,0" CornerRadius="10,0,0,0">
+    <Grid Margin="30,24,30,24">
+      <Grid x:Name="PCompress">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Compress" Style="{DynamicResource H1}"/>
+        <Border x:Name="Drop" Grid.Row="1" Margin="0,18,0,0" CornerRadius="12" Background="{DynamicResource Bg}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="2">
+          <StackPanel VerticalAlignment="Center" MaxWidth="430" Margin="24">
+            <ContentControl x:Name="DropTin" Focusable="False" IsTabStop="False"/>
+            <TextBlock Text="Room for one more." Style="{DynamicResource H1}" FontSize="26" TextAlignment="Center"
+                Margin="0,24,0,4"/>
+            <TextBlock Text="Drop files or folders here, or choose them yourself. Your originals stay as they are."
+                Style="{DynamicResource Soft}" TextAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+              <Button x:Name="PickFolder" Style="{DynamicResource Strong}" Content="Choose a folder"/>
+              <Button x:Name="PickFiles" Margin="10,0,0,0" Content="Choose files"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Grid x:Name="Ready" Grid.Row="1" Margin="0,18,0,0" Visibility="Collapsed">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="318"/>
+          </Grid.ColumnDefinitions>
+          <DockPanel Margin="0,0,26,0">
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+              <Button x:Name="AddFolder" Content="Add folder"/>
+              <Button x:Name="AddFiles" Margin="8,0,0,0" Content="Add files"/>
+              <Button x:Name="RemoveItem" Margin="8,0,0,0" Style="{DynamicResource Quiet}" Content="Remove"/>
+              <Button x:Name="ClearItems" Style="{DynamicResource Quiet}" Content="Clear all"/>
+            </WrapPanel>
+            <TextBlock x:Name="ItemsTotal" DockPanel.Dock="Bottom" Style="{DynamicResource Soft}" Margin="0,12,0,0"/>
+            <ListView x:Name="Items">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="Name" Width="230">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                          <Image Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,9,0"/>
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                              ToolTip="{Binding Full}"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Size" Width="90">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding SizeText}" Style="{DynamicResource Soft}"/>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </DockPanel>
+          <DockPanel Grid.Column="1">
+            <StackPanel DockPanel.Dock="Bottom">
+              <TextBlock x:Name="PackError" Foreground="{DynamicResource Danger}" Margin="0,6,0,0"
+                  Visibility="Collapsed"/>
+              <Button x:Name="Go" Style="{DynamicResource Lemon}" Content="Compress" Margin="0,12,0,0"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Margin="0,0,8,0">
+                <TextBlock Text="Archive name" Style="{DynamicResource H2}" Margin="0,0,0,6"/>
+                <TextBox x:Name="OutName" AutomationProperties.Name="Archive name"/>
+                <DockPanel Margin="0,8,0,0">
+                  <Button x:Name="OutBrowse" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Content="Change"/>
+                  <TextBlock x:Name="OutDir" Style="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"
+                      TextWrapping="NoWrap" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Text="How tight?" Style="{DynamicResource H2}" Margin="0,16,0,8"/>
+                <RadioButton x:Name="MFast" GroupName="mode" Style="{DynamicResource Choice}" Content="Fast"
+                    Tag="For everyday use"/>
+                <RadioButton x:Name="MNormal" GroupName="mode" Style="{DynamicResource Choice}" Content="Normal"
+                    Tag="Smaller, takes much longer"/>
+                <RadioButton x:Name="MBest" GroupName="mode" Style="{DynamicResource Choice}" Content="Smallest"
+                    Tag="Only for small folders"/>
+                <CheckBox x:Name="UsePass" Content="Protect with a password" Margin="0,10,0,0"/>
+                <StackPanel x:Name="PassBox" Visibility="Collapsed" Margin="0,10,0,0">
+                  <PasswordBox x:Name="Pass1" AutomationProperties.Name="Password"/>
+                  <TextBlock Text="The same again" Style="{DynamicResource Soft}" Margin="0,8,0,4"/>
+                  <PasswordBox x:Name="Pass2" AutomationProperties.Name="Password again"/>
+                  <TextBlock Text="File names are hidden too. A lost password cannot be recovered."
+                      Style="{DynamicResource Soft}" FontSize="12.5" Margin="0,8,0,0"/>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+      </Grid>
+      <Grid x:Name="PArchive" Visibility="Collapsed">
+        <StackPanel x:Name="NoArchive" VerticalAlignment="Center" MaxWidth="430">
+          <Image x:Name="FileArt" Width="96" Height="96"/>
+          <TextBlock Text="Open an archive" Style="{DynamicResource H1}" FontSize="26" TextAlignment="Center"
+              Margin="0,18,0,4"/>
+          <TextBlock Text="Look inside an .ansh file, take out what you need, or unpack all of it."
+              Style="{DynamicResource Soft}" TextAlignment="Center"/>
+          <Button x:Name="OpenFile" Style="{DynamicResource Strong}" Content="Choose an archive"
+              HorizontalAlignment="Center" Margin="0,20,0,0"/>
+        </StackPanel>
+        <DockPanel x:Name="Browser" Visibility="Collapsed">
+          <DockPanel DockPanel.Dock="Top">
+            <Button x:Name="UnpackAll" DockPanel.Dock="Right" Style="{DynamicResource Strong}" Content="Unpack all"
+                VerticalAlignment="Top"/>
+            <Button x:Name="TestIt" DockPanel.Dock="Right" Content="Check" Margin="0,0,8,0" VerticalAlignment="Top"
+                ToolTip="Makes sure that everything can be unpacked"/>
+            <Button x:Name="OpenOther" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Content="Open another"
+                Margin="0,3,8,0" VerticalAlignment="Top"/>
+            <StackPanel>
+              <TextBlock x:Name="ArName" Style="{DynamicResource H1}" FontSize="24" TextTrimming="CharacterEllipsis"
+                  TextWrapping="NoWrap"/>
+              <TextBlock x:Name="ArInfo" Style="{DynamicResource Soft}" Margin="0,3,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,16,0,8">
+            <TextBox x:Name="Search" DockPanel.Dock="Right" Width="210" Tag="Search this archive"
+                AutomationProperties.Name="Search this archive"/>
+            <Button x:Name="Up" Style="{DynamicResource Quiet}" ToolTip="Up one folder"
+                AutomationProperties.Name="Up one folder">
+              <TextBlock Text="&#xE74A;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            </Button>
+            <WrapPanel x:Name="Crumbs" VerticalAlignment="Center"/>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" MinHeight="38">
+            <Button x:Name="UnpackSel" DockPanel.Dock="Right" Content="Unpack selected"/>
+            <TextBlock x:Name="SelInfo" Style="{DynamicResource Soft}" VerticalAlignment="Center"/>
+          </DockPanel>
+          <Grid>
+            <ListView x:Name="Rows">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="Name" Width="330">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                          <Image Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,9,0"/>
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Size" Width="100">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding SizeText}" Style="{DynamicResource Soft}"/>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Changed" Width="150">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding TimeText}" Style="{DynamicResource Soft}" TextWrapping="NoWrap"/>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                </GridView>
+              </ListView.View>
+            </ListView>
+            <TextBlock x:Name="NoRows" Style="{DynamicResource Soft}" HorizontalAlignment="Center"
+                VerticalAlignment="Center" Visibility="Collapsed"/>
+          </Grid>
+        </DockPanel>
+      </Grid>
+      <DockPanel x:Name="PHistory" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top">
+          <Button x:Name="ClearHistory" DockPanel.Dock="Right" Style="{DynamicResource Quiet}"
+              Content="Clear history"/>
+          <TextBlock Text="History" Style="{DynamicResource H1}"/>
+        </DockPanel>
+        <Grid Margin="0,16,0,0">
+          <ListView x:Name="Past">
+            <ListView.View>
+              <GridView>
+                <GridViewColumn Header="Archive" Width="280">
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <StackPanel Orientation="Horizontal">
+                        <Image Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,9,0"/>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                            ToolTip="{Binding Full}"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+                <GridViewColumn Header="What" Width="190">
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding SizeText}" Style="{DynamicResource Soft}" TextWrapping="NoWrap"/>
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+                <GridViewColumn Header="When" Width="140">
+                  <GridViewColumn.CellTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding TimeText}" Style="{DynamicResource Soft}" TextWrapping="NoWrap"/>
+                    </DataTemplate>
+                  </GridViewColumn.CellTemplate>
+                </GridViewColumn>
+              </GridView>
+            </ListView.View>
+          </ListView>
+          <TextBlock x:Name="NoPast" Text="Nothing here yet. Archives you make or unpack are listed on this page."
+              Style="{DynamicResource Soft}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Grid>
+      </DockPanel>
+      <ScrollViewer x:Name="PSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="600" HorizontalAlignment="Left">
+          <TextBlock Text="Settings" Style="{DynamicResource H1}"/>
+          <TextBlock Text="Appearance" Style="{DynamicResource H2}" Margin="0,22,0,8"/>
+          <Border CornerRadius="8" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+              BorderThickness="1" Padding="3" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="TSystem" GroupName="theme" Style="{DynamicResource Seg}" Content="Like Windows"/>
+              <RadioButton x:Name="TLight" GroupName="theme" Style="{DynamicResource Seg}" Content="Light"/>
+              <RadioButton x:Name="TDark" GroupName="theme" Style="{DynamicResource Seg}" Content="Dark"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="Usual mode" Style="{DynamicResource H2}" Margin="0,24,0,8"/>
+          <Border CornerRadius="8" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+              BorderThickness="1" Padding="3" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="DFast" GroupName="dmode" Style="{DynamicResource Seg}" Content="Fast"/>
+              <RadioButton x:Name="DNormal" GroupName="dmode" Style="{DynamicResource Seg}" Content="Normal"/>
+              <RadioButton x:Name="DBest" GroupName="dmode" Style="{DynamicResource Seg}" Content="Smallest"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="Memory limit" Style="{DynamicResource H2}" Margin="0,24,0,2"/>
+          <TextBlock Text="More memory lets more processor cores work at once." Style="{DynamicResource Soft}"
+              Margin="0,0,0,8"/>
+          <Border CornerRadius="8" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}"
+              BorderThickness="1" Padding="3" HorizontalAlignment="Left">
+            <StackPanel x:Name="Mem" Orientation="Horizontal"/>
+          </Border>
+          <TextBlock Text="Windows" Style="{DynamicResource H2}" Margin="0,24,0,10"/>
+          <CheckBox x:Name="SMenu" Content="Show Sardine when I right-click files and folders" Margin="0,0,0,12"/>
+          <CheckBox x:Name="SShow" Content="Show the files when unpacking is done" Margin="0,0,0,12"/>
+          <CheckBox x:Name="SHistory" Content="Remember my archives in the history"/>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="PAbout" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="600" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal">
+            <Image x:Name="BigLogo" Width="104" Height="104"/>
+            <StackPanel Margin="22,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="SARDINE" Style="{DynamicResource H1}" FontSize="44"/>
+              <TextBlock Text="Packed tight. Nothing lost." FontSize="16"/>
+              <TextBlock x:Name="VersionText" Style="{DynamicResource Soft}" Margin="0,4,0,0"/>
+            </StackPanel>
+          </StackPanel>
+          <TextBlock Text="The Brine method" Style="{DynamicResource H2}" Margin="0,30,0,6"/>
+          <TextBlock
+              Text="Sardine is the app. Brine is the compression method inside it. Brine studies your files, picks or builds a model that predicts what comes next, and stores only the surprises. Then it unpacks the result and compares it with your files before calling it done."/>
+          <TextBlock Margin="0,10,0,0"
+              Text="On two test folders, archives were 20% to 31% smaller than 7-Zip's strongest setting. Sardine is much slower, and photos, music and video hardly shrink."/>
+          <WrapPanel Margin="0,22,0,0">
+            <Button x:Name="GitHub" Style="{DynamicResource Strong}" Content="Sardine on GitHub" Margin="0,0,10,0"/>
+            <Button x:Name="Terms" Content="Terms and privacy"/>
+          </WrapPanel>
+          <TextBlock Text="Sardine never connects to the internet by itself." Style="{DynamicResource Soft}"
+              Margin="0,18,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+  <Border x:Name="JobLayer" Grid.Column="1" Background="{DynamicResource Surface}"
+      BorderBrush="{DynamicResource Line}" BorderThickness="1,1,0,0" CornerRadius="10,0,0,0" Visibility="Collapsed"/>
+  <Border x:Name="DropHint" Grid.Column="1" CornerRadius="10,0,0,0" Background="{DynamicResource Accent}"
+      Visibility="Collapsed" IsHitTestVisible="False">
+    <TextBlock x:Name="DropText" Text="Let go. It'll fit." Style="{DynamicResource H1}" FontSize="40"
+        Foreground="#141516" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+  </Border>
+</Grid>
