@@ -28,7 +28,7 @@ Shortcuts: Ctrl+N compress, Ctrl+O open an archive, Ctrl+F search, Backspace up 
 
 ## Shrink videos
 
-Archives are always exact, and videos hardly shrink in them. This page does something else: it makes a **new, normal video** that is smaller and still looks the same. It plays without Sardine.
+Archives are always exact, and most videos hardly shrink in them. This page does something else: it makes a **new, normal video** that is smaller and still looks the same. It plays without Sardine.
 
 1. Add videos and choose **Make smaller copies**. The copies appear next to the originals, named `... (smaller).mp4`.
 2. Choose a finished video and **Compare**: move the border between original and copy, or play both.
@@ -86,7 +86,8 @@ Checking or unpacking took between a seventh and half of the packing time in the
 
 - **Good:** programs, source code, documents in text form, web pages, logs, and PNG, gzip and zip data inside other files.
 - **Good:** JPEG photos, about a quarter smaller (27.8% on 79 test photos). You get back exactly the same file. A few unusual JPEG files cannot be rebuilt exactly; Sardine notices this and stores them in the ordinary way.
-- **Little or no gain:** music, video, iPhone photos (HEIC) and encrypted files. Large files of this kind are stored as they are, which is quick.
+- **Good:** old-style videos (H.264 Baseline, from some phones, cameras and messengers), about a sixth smaller (18.6% on 46 test videos). You get back exactly the same file. This takes time: about 5 minutes for 100 MB, and nearly as long to unpack.
+- **Little or no gain:** music, newer videos, iPhone photos (HEIC) and encrypted files. Large files of this kind are stored as they are, which is quick.
 - **Too slow for:** very large folders. Above a few hundred MB, use 7z.
 
 ## Options (command line)

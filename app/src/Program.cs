@@ -22,9 +22,9 @@ using System.Windows.Threading;
 [assembly:TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyTitle("Sardine")]
 [assembly:AssemblyProduct("Sardine")]
-[assembly:AssemblyVersion("1.2.0.0")]
-[assembly:AssemblyFileVersion("1.2.0.0")]
-[assembly:AssemblyInformationalVersion("1.2")]
+[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyFileVersion("1.3.0.0")]
+[assembly:AssemblyInformationalVersion("1.3")]
 
 static class Program {
     // Explorer starts one copy per selected item. The first copy collects the others' items, so that they end up in one

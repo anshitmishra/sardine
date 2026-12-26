@@ -58,7 +58,7 @@ int main(int ac, char** av) {
   F.push_back({});
   const auto z = media::pack(F, MODES[0], 1, 2);
   if (media::unpack(z, 1, 2, FORMAT) != F) bad++;
-  const media::Layout l = media::layout(z);
+  const media::Layout l = media::layout(z, FORMAT);
   if (l.streamLen.empty() || !l.storedLen) bad++;
   t0 = nowS();
   while (nowS() - t0 < seconds) {

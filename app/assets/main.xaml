@@ -388,7 +388,7 @@
           <TextBlock
               Text="Sardine is the app. Brine is the compression method inside it. Brine studies your files, picks or builds a model that predicts what comes next, and stores only the surprises. Then it unpacks the result and compares it with your files before calling it done."/>
           <TextBlock Margin="0,10,0,0"
-              Text="On two test folders, archives were 20% to 31% smaller than 7-Zip's strongest setting. JPEG photos shrink by about a quarter and come back exactly the same. Sardine is much slower, and music and video hardly shrink."/>
+              Text="On two test folders, archives were 20% to 31% smaller than 7-Zip's strongest setting. JPEG photos shrink by about a quarter and old-style videos by about a sixth; both come back exactly the same. Sardine is much slower, and music and newer videos hardly shrink."/>
           <WrapPanel Margin="0,22,0,0">
             <Button x:Name="GitHub" Style="{DynamicResource Strong}" Content="Sardine on GitHub" Margin="0,0,10,0"/>
             <Button x:Name="Terms" Content="Terms and privacy"/>

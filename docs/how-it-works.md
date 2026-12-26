@@ -26,9 +26,20 @@ A JPEG file holds blocks of 8 x 8 numbers, packed with Huffman codes. `jpeg.h` u
 
 The ideas of predicting block edges and of rebuilding the file exactly are known from packJPG and Lepton; the code here is our own.
 
-Data that the engine cannot shrink, such as video, is recognised from samples and stored as it is (`media.h`).
+## Old-style videos
 
-## Videos
+Some phones, cameras and messengers save video in the simplest form of H.264 (Baseline, or any profile with CAVLC codes and without B pictures). Its bit codes are fixed tables that do not adapt to the film. `avc.h` undoes them:
+
+1. **Find the pictures.** The index of the MP4 or MOV file says where each picture is. Sound and everything else goes through the general engine.
+2. **Read and rebuild.** Every slice (a picture, or a part of one) is read into its numbers and written again at once. If one bit differs, that slice stays as it is.
+3. **Predict.** Block types, movements and picture numbers are predicted from the blocks to the left and above, and from the same place in the previous picture. Movements are compared with the real movement of the neighbours, not only with the coded difference.
+4. **Same code both ways.** Packing and unpacking run the same predictor, which sees only values that both sides already have.
+
+No picture is ever decoded; the numbers alone are enough. Newer videos (H.264 with CABAC codes, HEVC, AV1) already use adaptive codes and are stored as they are.
+
+Data that the engine cannot shrink, such as newer video, is recognised from samples and stored as it is (`media.h`).
+
+## Smaller copies of videos
 
 `VideoShrinker.cs` steers FFmpeg; the encoder is SVT-AV1, the measure is VMAF.
 

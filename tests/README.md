@@ -13,6 +13,8 @@ Build first. The tests write only to `tests/work`, which you can delete at any t
 | `cross.py` | Archives made on Windows open on Linux and the other way round. Needs WSL and `build/brine` |
 | `photos.py` | Photos packed on Windows open exactly on Linux and the other way round. Needs WSL, `build/brine` and a folder with JPEG files |
 | `photos.sh` | Linux: broken photos and broken archives with photos, with memory checkers |
+| `films.py` | The same for old-style videos. Needs WSL, `build/brine` and a folder with small MP4 files |
+| `films.sh` | Linux: broken videos and broken archives with videos, with memory checkers |
 | `damage.sh` | Linux: damaged and hostile archives, with memory checkers |
 | `lock.sh` | Linux: encryption against the published examples and against Python |
 | `ctrlc.sh` | Linux: stopping leaves nothing behind |

@@ -17,6 +17,7 @@
 - **Shrink videos:** makes a smaller, normal video that still looks the same, next to your original. Needs the free FFmpeg.
 - **Protect** an archive with a password. File names are hidden too.
 - **Shrink JPEG photos by about a quarter**, without changing a single byte of the photo you get back.
+- **Shrink old-style videos by about a sixth**, just as exactly. Many phones and messengers save such videos (H.264 Baseline).
 - **Check itself:** every archive is unpacked and compared with your files before it counts as finished.
 - **Light and dark mode**, history, settings, and an installer that needs no administrator rights.
 - **Never replaces a file** and never touches your originals.
@@ -41,12 +42,14 @@ Compared with 7-Zip at its strongest setting (`-mx=9`), on a 6-core laptop with 
 
 **Photos:** on 79 JPEG photos that were not used while building it, 61.8 MB in all, the photo mode saved 27.8%. Every photo came back byte for byte. General archivers save next to nothing on such files. Speed on the same laptop, on battery and with other programs running: about 0.1 MB per second on each processor core.
 
-**Videos** are a separate page, because this is not lossless: the copy looks the same but is not identical. Sardine tries several strengths on short samples, encodes the picture as AV1, copies the sound untouched, and then checks the number and timing of all pictures, the sound and the quality (VMAF) before it keeps the copy. On 73 phone and camera videos, 914 MB became 359 MB, 61% less. 17 of them were left alone, mostly because there was too little to save. It is slow: about 2.4 hours for 24 minutes of video, mostly on battery and with other programs running.
+**Old-style videos:** on 46 phone and camera videos in the simplest form of H.264, 361.6 MB became 294.4 MB, 18.6% less, and every video came back byte for byte. The method was tuned on 9 of these; on 36 others the picture data alone shrank by 19.8%. Packing and checking ran at about 0.3 MB per second on the whole laptop. Newer videos (most H.264, HEVC, AV1) gain nothing and are stored as they are.
+
+**The page Shrink videos** is something else, because it is not lossless: the copy looks the same but is not identical. Sardine tries several strengths on short samples, encodes the picture as AV1, copies the sound untouched, and then checks the number and timing of all pictures, the sound and the quality (VMAF) before it keeps the copy. On 73 phone and camera videos, 914 MB became 359 MB, 61% less. 17 of them were left alone, mostly because there was too little to save. It is slow: about 2.4 hours for 24 minutes of video, mostly on battery and with other programs running.
 
 **Good to know before you use it**
 
 - Sardine is much slower than 7-Zip or ZIP, for packing and unpacking. It is not meant for folders above a few hundred MB.
-- Inside archives, videos and music hardly shrink. Photos from cameras and phones (JPEG) do: see below.
+- Inside archives, music and newer videos hardly shrink. JPEG photos and old-style videos do: see above.
 - It is not a record: in our research tests, paq8px made archives about 3% smaller than Brine's best. The built-in samples have been replaced since then, which costs Brine a little more.
 - The format is new. Keep your originals.
 

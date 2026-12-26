@@ -1,6 +1,6 @@
 # Terms of use and privacy
 
-Sardine 1.2
+Sardine 1.3
 
 By installing or using Sardine, you accept these terms. If you do not accept them, do not install it.
 

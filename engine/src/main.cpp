@@ -5,8 +5,8 @@
 #ifndef _WIN32
 #include <termios.h>
 #endif
-static const char* VERSION = "1.2";
-static const U8 FORMAT = 3;
+static const char* VERSION = "1.3";
+static const U8 FORMAT = 4;
 static const char* HELP = R"(brine %s - the command line of Sardine. Packs folders and files into small archives
 
   brine pack   <folder or files...> <archive.ansh>  make an archive
@@ -348,6 +348,33 @@ static int photoWorkers(const Args& a, int bits, size_t own) {
   const int cores = a.threads ? a.threads : max(1, (int)thread::hardware_concurrency() / 2);
   const size_t one = media::photoMemory(bits), lim = min((size_t)a.mem << 20, freeMemory());
   return (int)max<size_t>(1, min<size_t>(cores, lim > own ? (lim - own) / one : 1));
+}
+
+// reads only the index of a video file
+static bool oldStyleMovie(Source& s, U64 size) {
+  try {
+    for (U64 at = 0; at + 16 <= size;) {
+      auto h = s.read(at, 16);
+      U64 n = avc::be(&h[0]), skip = 8;
+      if (n == 1) {
+        n = (U64)avc::be(&h[8]) << 32 | avc::be(&h[12]);
+        skip = 16;
+      } else if (!n)
+        n = size - at;
+      if (n < skip || n > size - at) return false;
+      if (!memcmp(&h[4], "moov", 4)) {
+        if (n > (64u << 20)) return false;
+        const auto f = s.read(at, n);
+        avc::Movie m;
+        vector<avc::Box> t;
+        int k;
+        return avc::track(f, {0, (size_t)skip, f.size()}, m, t, k);
+      }
+      at += n;
+    }
+  } catch (const runtime_error&) {
+  }
+  return false;
 }
 
 // ---- the file list at the end of an archive ----
@@ -752,7 +779,11 @@ static int doPack(Args& a) {
         total -= e.size;
         continue;
       }
-      if (e.size > piece && e.size <= lim) {  // a photo is only understood as a whole
+      if (e.size > piece && e.size > 64 && e.size <= max<U64>(lim, (U64)a.mem << 17)) {  // an old-style video is only understood as a whole
+        auto top = s->read(0, 40);
+        e.whole = avc::isMovie(top.data(), top.size()) && oldStyleMovie(*s, e.size);
+      }
+      if (!e.whole && e.size > piece && e.size <= lim) {  // and so is a photo
         auto s3 = s->read(0, 3);
         e.whole = s3[0] == 0xFF && s3[1] == 0xD8 && s3[2] == 0xFF;
       }
@@ -816,10 +847,10 @@ static int readThreads(const Args& a, Opened& A) {
   {
     auto z = A.block(0);
     if (A.version >= 3) {
-      const media::Layout l = media::layout(z);
+      const media::Layout l = media::layout(z, A.version);
       if (l.flags & 1) A.photoThreads = photoWorkers(a, l.bits, (size_t)big * 3);
       z.erase(z.begin(), z.begin() + l.general);
-      if (l.flags == 1) return A.K.size() == 1 ? 1 : A.photoThreads;
+      if (!(l.flags & 2)) return A.K.size() == 1 ? 1 : A.photoThreads;
     }
     In q{z};
     int n = q.get(), f = q.get();
