@@ -307,7 +307,7 @@ public class JobView : Grid {
                 string note = "Unpacked again and compared with your files: every byte matches.";
                 if (part > .9)
                     note =
-                        "These files were already compact, as photos, music and video are, so there was little left to squeeze. " +
+                        "These files were already compact, as music and video are, so there was little left to squeeze. " +
                         note;
                 if (skipped.Count > 0) {
                     note = "The rest was unpacked again and compared with your files: every byte matches.";

@@ -40,7 +40,7 @@ public class Engine {
     public bool Stopped {
         get { return stopped; }
     }
-    static string Quote(string a) {
+    public static string Quote(string a) {
         var s = new StringBuilder("\"");
         int b = 0;
         foreach (char c in a) {

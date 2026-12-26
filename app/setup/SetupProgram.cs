@@ -20,9 +20,9 @@ using Microsoft.Win32;
 [assembly:TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyTitle("Sardine Setup")]
 [assembly:AssemblyProduct("Sardine")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.0")]
-[assembly:AssemblyInformationalVersion("1.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyFileVersion("1.2.0.0")]
+[assembly:AssemblyInformationalVersion("1.2")]
 
 static class SetupProgram {
     [STAThread]

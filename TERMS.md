@@ -1,6 +1,6 @@
 # Terms of use and privacy
 
-Sardine 1.0
+Sardine 1.2
 
 By installing or using Sardine, you accept these terms. If you do not accept them, do not install it.
 
@@ -22,7 +22,7 @@ You keep all rights to the files you pack and unpack. You are responsible for ha
 
 ## 5. Keep a second copy
 
-Sardine checks every archive before it counts as finished. No check protects against a failing disk, a lost laptop or an unknown fault. Do not make an .ansh archive the only copy of something important.
+Sardine checks every archive before it counts as finished. No check protects against a failing disk, a lost laptop or an unknown fault. Do not make an .ansh archive the only copy of something important. Smaller copies of videos look the same but are not identical to the originals; whether to keep the originals is your decision.
 
 ## 6. Passwords cannot be recovered
 

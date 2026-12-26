@@ -18,7 +18,7 @@ int main(int ac, char** av) {
   long bad = 0;
   auto make = [&](const string& file, vector<Entry> E, const Files& F) {
     Mode m = MODES[0];
-    auto z = packBatch(F, m, 1);
+    auto z = media::pack(F, m, 1, 1);
     vector<U8> o{'G', 'N', 'M', 'A', FORMAT, 0};
     Block b;
     b.len = (U32)z.size();
@@ -74,7 +74,7 @@ int main(int ac, char** av) {
   string A = W + "/n" + av[2] + ".ansh";
   auto good = make(A, E, F);
   if (quiet({"test", A})) bad++;
-  auto part = packBatch(F, MODES[0], 1);
+  auto part = media::pack(F, MODES[0], 1, 1);
   long tries = 0, caught = 0, harmless = 0, blk = 0, blkBad = 0;
   double t0 = nowS();
   while (nowS() - t0 < lim) {
@@ -114,7 +114,7 @@ int main(int ac, char** av) {
     for (int q = 1 + r() % 4; q--;) p[r() % min<size_t>(p.size(), r() % 2 ? 60 : p.size())] ^= (U8)(1 + r() % 255);
     blk++;
     try {
-      auto x = unpackBatch(p, 1);
+      auto x = media::unpack(p, 1, 1, FORMAT);
       if (x != F) blkBad++;
     } catch (const exception&) {
     }

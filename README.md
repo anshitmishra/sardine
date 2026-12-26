@@ -14,7 +14,9 @@
 
 - **Compress** files and folders by drag and drop or from the right-click menu, in three modes, with a rough time before you start. Pause, continue, cancel.
 - **Look inside** an archive: browse, search, sort, view one file, take out only what you need.
+- **Shrink videos:** makes a smaller, normal video that still looks the same, next to your original. Needs the free FFmpeg.
 - **Protect** an archive with a password. File names are hidden too.
+- **Shrink JPEG photos by about a quarter**, without changing a single byte of the photo you get back.
 - **Check itself:** every archive is unpacked and compared with your files before it counts as finished.
 - **Light and dark mode**, history, settings, and an installer that needs no administrator rights.
 - **Never replaces a file** and never touches your originals.
@@ -37,16 +39,22 @@ Compared with 7-Zip at its strongest setting (`-mx=9`), on a 6-core laptop with 
 
 7-Zip needed 3 seconds for the npm folder when nothing else was running hard. Times vary with free memory: with less of it, Normal took 6 minutes for that folder. That folder was also used while tuning the modes, so its numbers are slightly favourable.
 
+**Photos:** on 79 JPEG photos that were not used while building it, 61.8 MB in all, the photo mode saved 27.8%. Every photo came back byte for byte. General archivers save next to nothing on such files. Speed on the same laptop, on battery and with other programs running: about 0.1 MB per second on each processor core.
+
+**Videos** are a separate page, because this is not lossless: the copy looks the same but is not identical. Sardine tries several strengths on short samples, encodes the picture as AV1, copies the sound untouched, and then checks the number and timing of all pictures, the sound and the quality (VMAF) before it keeps the copy. On 73 phone and camera videos, 914 MB became 359 MB, 61% less. 17 of them were left alone, mostly because there was too little to save. It is slow: about 2.4 hours for 24 minutes of video, mostly on battery and with other programs running.
+
 **Good to know before you use it**
 
 - Sardine is much slower than 7-Zip or ZIP, for packing and unpacking. It is not meant for folders above a few hundred MB.
-- Photos, music and video hardly shrink.
+- Inside archives, videos and music hardly shrink. Photos from cameras and phones (JPEG) do: see below.
 - It is not a record: in our research tests, paq8px made archives about 3% smaller than Brine's best. The built-in samples have been replaced since then, which costs Brine a little more.
 - The format is new. Keep your originals.
 
 ## Install
 
 Download `Sardine-Setup.exe` from the [releases](https://github.com/anshitmishra/sardine/releases) and open it. The program is not signed, so Windows may warn that the publisher is unknown. The [guide](docs/guide.md) explains everything else.
+
+For the page Shrink videos, FFmpeg must be installed; the app shows the command. It is not part of Sardine.
 
 Needs a 64-bit processor with AVX2 (Intel since 2013, AMD since 2015) and Windows 10 version 1903 or later.
 

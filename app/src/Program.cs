@@ -22,9 +22,9 @@ using System.Windows.Threading;
 [assembly:TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyTitle("Sardine")]
 [assembly:AssemblyProduct("Sardine")]
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.0")]
-[assembly:AssemblyInformationalVersion("1.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyFileVersion("1.2.0.0")]
+[assembly:AssemblyInformationalVersion("1.2")]
 
 static class Program {
     // Explorer starts one copy per selected item. The first copy collects the others' items, so that they end up in one
@@ -81,7 +81,7 @@ static class Program {
     static int Main(string[] a) {
         List<string> many = null;
         string cmd = a.Length > 0 ? a[0] : "";
-        if ((cmd == "pack" && a.Length == 3) || (cmd == "add" && a.Length == 2)) {
+        if ((cmd == "pack" && a.Length == 3) || ((cmd == "add" || cmd == "videos") && a.Length == 2)) {
             bool first;
             string p = Path.GetFullPath(a[a.Length - 1]);
             many = Collect(cmd + (cmd == "pack" ? a[1] : "") +
@@ -111,6 +111,8 @@ static class Program {
             var m = new MainWindow();
             if (cmd == "open" && a.Length == 2)
                 m.Loaded += (s, e) => m.OpenArchive(Path.GetFullPath(a[1]));
+            else if (cmd == "videos" && many != null)
+                m.Loaded += (s, e) => m.OpenVideos(many);
             else if (cmd == "add" && many != null)
                 m.Loaded += (s, e) => m.AddItems(many);
             else if (a.Length == 1 && MainWindow.IsArchive(a[0]))

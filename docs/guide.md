@@ -17,6 +17,7 @@ To remove it, open Windows Settings, Installed apps, Sardine. Your archives stay
 - **Compress:** drop files or folders on the window, choose how tight, and see a rough time before you start. You can pause, continue and cancel.
 - **Look inside:** double-click an archive to browse, search and sort it. View a single file without unpacking the rest.
 - **Unpack:** everything, or only what you selected.
+- **Shrink videos:** makes smaller copies that look the same. See below.
 - **Password:** protects the contents and the file names.
 - **Check:** makes sure that everything in an archive can be unpacked.
 - **History and settings:** light, dark or like Windows; usual mode; memory limit; right-click entries on or off.
@@ -24,6 +25,21 @@ To remove it, open Windows Settings, Installed apps, Sardine. Your archives stay
 Nothing is ever replaced. If a name is taken, the new one gets a number, such as `Photos (2).ansh`. If you select several items, they go into one archive.
 
 Shortcuts: Ctrl+N compress, Ctrl+O open an archive, Ctrl+F search, Backspace up one folder.
+
+## Shrink videos
+
+Archives are always exact, and videos hardly shrink in them. This page does something else: it makes a **new, normal video** that is smaller and still looks the same. It plays without Sardine.
+
+1. Add videos and choose **Make smaller copies**. The copies appear next to the originals, named `... (smaller).mp4`.
+2. Choose a finished video and **Compare**: move the border between original and copy, or play both.
+3. If you are satisfied, **Original to Recycle Bin** frees the space. Sardine never does this by itself.
+
+- **FFmpeg is needed.** The page shows the command that installs it. It is a separate free program and not part of Sardine.
+- **It is slow.** Expect many times the length of the video. You can pause and stop. 4K needs about 2 GB of free memory.
+- **AV1:** the copies use the AV1 format. Current browsers, phones and VLC play it; older phones and TVs may not.
+- **Kept:** sound (untouched), the timing of every picture, date and place. **Not kept:** extra tracks such as subtitles.
+- **Left alone:** HDR videos, videos that are already AV1, very short ones, and videos that would save less than 15%.
+- **Quality** is measured with VMAF, which compares pictures the way people see them. It is good but not perfect, so look before you delete anything.
 
 ## Passwords
 
@@ -69,7 +85,8 @@ Checking or unpacking took between a seventh and half of the packing time in the
 ## What it does well, and what it does not
 
 - **Good:** programs, source code, documents in text form, web pages, logs, and PNG, gzip and zip data inside other files.
-- **Little or no gain:** photos (JPEG), music, video, and encrypted files. One photo we tried shrank by 6%, in 16 seconds.
+- **Good:** JPEG photos, about a quarter smaller (27.8% on 79 test photos). You get back exactly the same file. A few unusual JPEG files cannot be rebuilt exactly; Sardine notices this and stores them in the ordinary way.
+- **Little or no gain:** music, video, iPhone photos (HEIC) and encrypted files. Large files of this kind are stored as they are, which is quick.
 - **Too slow for:** very large folders. Above a few hundred MB, use 7z.
 
 ## Options (command line)

@@ -15,6 +15,8 @@
           Content="Compress" IsChecked="True"/>
       <RadioButton x:Name="NArchive" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE8DA;"
           Content="Open archive"/>
+      <RadioButton x:Name="NVideos" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE714;"
+          Content="Shrink videos"/>
       <RadioButton x:Name="NHistory" GroupName="nav" Style="{DynamicResource Nav}" Tag="&#xE81C;" Content="History"/>
     </StackPanel>
   </DockPanel>
@@ -187,6 +189,115 @@
           </Grid>
         </DockPanel>
       </Grid>
+      <Grid x:Name="PVideos" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Shrink videos" Style="{DynamicResource H1}"/>
+        <StackPanel x:Name="NeedTools" Grid.Row="1" VerticalAlignment="Center" MaxWidth="470" Visibility="Collapsed">
+          <TextBlock Text="One free helper needed" Style="{DynamicResource H1}" FontSize="26"/>
+          <TextBlock x:Name="NeedText" Margin="0,8,0,0"/>
+          <TextBlock Margin="0,8,0,16"
+              Text="Sardine uses FFmpeg to read and write videos. Copy this command, paste it into PowerShell and press Enter. It is a large download of a few hundred MB, once."/>
+          <TextBox x:Name="NeedCommand" IsReadOnly="True" FontFamily="Consolas"
+              AutomationProperties.Name="Command that installs FFmpeg"/>
+          <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+            <Button x:Name="NeedCopy" Style="{DynamicResource Strong}" Content="Copy command"/>
+            <Button x:Name="NeedAgain" Margin="10,0,0,0" Content="Look again"/>
+          </StackPanel>
+        </StackPanel>
+        <Border x:Name="VideoDrop" Grid.Row="1" Margin="0,18,0,0" CornerRadius="12"
+            Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="2">
+          <StackPanel VerticalAlignment="Center" MaxWidth="450" Margin="24">
+            <TextBlock Text="Same video, tighter tin." Style="{DynamicResource H1}" FontSize="26"
+                TextAlignment="Center" Margin="0,0,0,6"/>
+            <TextBlock Style="{DynamicResource Soft}" TextAlignment="Center"
+                Text="Drop videos here. Sardine makes a smaller copy of each that still looks the same. It is a normal video that plays without Sardine. Your originals stay as they are."/>
+            <Button x:Name="PickVideos" Style="{DynamicResource Strong}" Content="Choose videos"
+                HorizontalAlignment="Center" Margin="0,20,0,0"/>
+          </StackPanel>
+        </Border>
+        <Grid x:Name="VideoReady" Grid.Row="1" Margin="0,18,0,0" Visibility="Collapsed">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="318"/>
+          </Grid.ColumnDefinitions>
+          <DockPanel Margin="0,0,26,0">
+            <WrapPanel x:Name="VideoEdit" DockPanel.Dock="Bottom" Margin="0,10,0,0">
+              <Button x:Name="AddVideos" Content="Add videos"/>
+              <Button x:Name="RemoveVideo" Margin="8,0,0,0" Style="{DynamicResource Quiet}" Content="Remove"/>
+              <Button x:Name="ClearVideos" Style="{DynamicResource Quiet}" Content="Clear all"/>
+            </WrapPanel>
+            <WrapPanel x:Name="VideoDone" DockPanel.Dock="Bottom" Margin="0,10,0,0" Visibility="Collapsed">
+              <Button x:Name="CompareVideo" Style="{DynamicResource Strong}" Content="Compare"/>
+              <Button x:Name="ShowVideo" Margin="8,0,0,0" Content="Show in folder"/>
+              <Button x:Name="BinVideo" Margin="8,0,0,0" Style="{DynamicResource Quiet}"
+                  Content="Original to Recycle Bin"/>
+            </WrapPanel>
+            <TextBlock x:Name="VideoTotal" DockPanel.Dock="Bottom" Style="{DynamicResource Soft}" Margin="0,12,0,0"/>
+            <ListView x:Name="Videos">
+              <ListView.View>
+                <GridView>
+                  <GridViewColumn Header="Video" Width="215">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                          <Image Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,9,0"/>
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                              ToolTip="{Binding Full}"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                  <GridViewColumn Header="Result" Width="210">
+                    <GridViewColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding State}" Style="{DynamicResource Soft}" ToolTip="{Binding State}"
+                            Margin="0,5"/>
+                      </DataTemplate>
+                    </GridViewColumn.CellTemplate>
+                  </GridViewColumn>
+                </GridView>
+              </ListView.View>
+            </ListView>
+          </DockPanel>
+          <DockPanel x:Name="VideoSetup" Grid.Column="1">
+            <StackPanel DockPanel.Dock="Bottom">
+              <TextBlock x:Name="VideoError" Foreground="{DynamicResource Danger}" Margin="0,6,0,0"
+                  Visibility="Collapsed"/>
+              <Button x:Name="ShrinkGo" Style="{DynamicResource Lemon}" Content="Make smaller copies"
+                  Margin="0,12,0,0"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,8,0">
+              <TextBlock Text="How small?" Style="{DynamicResource H2}" Margin="0,0,0,8"/>
+              <RadioButton x:Name="VGood" GroupName="vmode" Style="{DynamicResource Choice}" Content="Good"
+                  Tag="The usual choice" IsChecked="True"/>
+              <RadioButton x:Name="VSmall" GroupName="vmode" Style="{DynamicResource Choice}" Content="Smallest"
+                  Tag="A little smaller, takes about half as long again"/>
+              <TextBlock Text="Save the copies" Style="{DynamicResource H2}" Margin="0,14,0,6"/>
+              <DockPanel>
+                <Button x:Name="VideoWhere" DockPanel.Dock="Right" Style="{DynamicResource Quiet}" Content="Change"/>
+                <TextBlock x:Name="VideoDir" Style="{DynamicResource Soft}" Text="next to each original"
+                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock Style="{DynamicResource Soft}" FontSize="12.5" Margin="0,16,0,0"
+                  Text="This is slow work, often many times the length of the video. Plug in the laptop and let it run overnight. Older phones and TVs may not play the copies (AV1)."/>
+            </StackPanel>
+          </DockPanel>
+          <StackPanel x:Name="VideoRun" Grid.Column="1" Visibility="Collapsed">
+            <TextBlock x:Name="VideoNow" Style="{DynamicResource H2}" TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap"/>
+            <ContentControl x:Name="VideoTin" Focusable="False" IsTabStop="False" Margin="0,14,0,0"/>
+            <TextBlock x:Name="VideoPercent" Text="0%" Style="{DynamicResource H1}" FontSize="40" Margin="0,10,0,0"/>
+            <TextBlock x:Name="VideoPhase" Style="{DynamicResource Soft}" MinHeight="58"/>
+            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+              <Button x:Name="VideoPause" Content="Pause"/>
+              <Button x:Name="VideoStop" Margin="8,0,0,0" Content="Stop"/>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+      </Grid>
       <DockPanel x:Name="PHistory" Visibility="Collapsed">
         <DockPanel DockPanel.Dock="Top">
           <Button x:Name="ClearHistory" DockPanel.Dock="Right" Style="{DynamicResource Quiet}"
@@ -277,7 +388,7 @@
           <TextBlock
               Text="Sardine is the app. Brine is the compression method inside it. Brine studies your files, picks or builds a model that predicts what comes next, and stores only the surprises. Then it unpacks the result and compares it with your files before calling it done."/>
           <TextBlock Margin="0,10,0,0"
-              Text="On two test folders, archives were 20% to 31% smaller than 7-Zip's strongest setting. Sardine is much slower, and photos, music and video hardly shrink."/>
+              Text="On two test folders, archives were 20% to 31% smaller than 7-Zip's strongest setting. JPEG photos shrink by about a quarter and come back exactly the same. Sardine is much slower, and music and video hardly shrink."/>
           <WrapPanel Margin="0,22,0,0">
             <Button x:Name="GitHub" Style="{DynamicResource Strong}" Content="Sardine on GitHub" Margin="0,0,10,0"/>
             <Button x:Name="Terms" Content="Terms and privacy"/>

@@ -1,12 +1,12 @@
 // brine: the engine and command line of Sardine. Packs folders into small archives. Every archive is unpacked and
 // compared before it counts.
-#include "batch.h"
+#include "media.h"
 #include "lock.h"
 #ifndef _WIN32
 #include <termios.h>
 #endif
-static const char* VERSION = "1.0";
-static const U8 FORMAT = 2;
+static const char* VERSION = "1.2";
+static const U8 FORMAT = 3;
 static const char* HELP = R"(brine %s - the command line of Sardine. Packs folders and files into small archives
 
   brine pack   <folder or files...> <archive.ansh>  make an archive
@@ -33,6 +33,7 @@ struct Usage : runtime_error {
 struct Entry {
   string path;
   U8 kind = 0, attr = 0;
+  bool whole = false;  // never cut into pieces
   U64 size = 0;
   int64_t time = 0;
   U32 crc = 0;
@@ -342,6 +343,13 @@ static int plan(Mode& m, const Args& a, size_t data, bool say) {
   return t;
 }
 
+// workers for photos; they need far less memory than the general engine
+static int photoWorkers(const Args& a, int bits, size_t own) {
+  const int cores = a.threads ? a.threads : max(1, (int)thread::hardware_concurrency() / 2);
+  const size_t one = media::photoMemory(bits), lim = min((size_t)a.mem << 20, freeMemory());
+  return (int)max<size_t>(1, min<size_t>(cores, lim > own ? (lim - own) / one : 1));
+}
+
 // ---- the file list at the end of an archive ----
 static vector<U8> packList(const vector<Entry>& E, const vector<Block>& K, U64 batch) {
   vector<U8> a, n;
@@ -356,7 +364,7 @@ static vector<U8> packList(const vector<Entry>& E, const vector<Block>& K, U64 b
   putV(a, (U32)E.size());
   int64_t t = 0;
   for (auto& e : E) {
-    a.push_back((U8)(e.kind | e.attr << 1));
+    a.push_back((U8)(e.kind | e.attr << 1 | e.whole << 4));
   }
   for (auto& e : E)
     if (!e.kind) {
@@ -416,7 +424,7 @@ struct Opened {
   vector<Entry> E;
   vector<Block> K;
   U64 batch = 0, total = 0;
-  int version = 0;
+  int version = 0, photoThreads = 1;
   Opened(const fs::path& p) : s(p) {
     struct {
       U64 size;
@@ -462,6 +470,7 @@ struct Opened {
       U8 f = i.get();
       e.kind = f & 1;
       e.attr = f >> 1 & 7;
+      e.whole = f >> 4 & 1;
     }
     for (auto& e : E)
       if (!e.kind) {
@@ -527,7 +536,7 @@ static void readAll(Opened& A, int threads, const vector<U8>* want, P put) {
       for (U32 i = 0; i < A.K[k].items; i++) {
         if (x >= A.E.size()) throw runtime_error("the archive is damaged");
         if ((*want)[x]) need[k] = true;
-        left -= min(left, A.batch);
+        left -= A.E[x].whole ? left : min(left, A.batch);
         if (!left) {
           x++;
           nextF();
@@ -542,14 +551,14 @@ static void readAll(Opened& A, int threads, const vector<U8>* want, P put) {
       if (need[k + i]) z[i] = A.block(k + i);
     parallel((int)n, (int)n, [&](int i) {
       if (need[k + i]) {
-        F[i] = unpackBatch(z[i], n == 1 ? threads : 1, A.version);
+        F[i] = media::unpack(z[i], n == 1 ? threads : 1, n == 1 ? A.photoThreads : 1, A.version);
         if (F[i].size() != A.K[k + i].items) throw runtime_error("the archive is damaged");
       }
     });
     for (size_t i = 0; i < n; i++)
       for (U32 j = 0; j < A.K[k + i].items; j++) {
         if (e >= A.E.size()) throw runtime_error("the archive is damaged");
-        U64 part = min(A.batch, A.E[e].size - done);
+        U64 part = A.E[e].whole ? A.E[e].size : min(A.batch, A.E[e].size - done);
         if (need[k + i]) {
           if (F[i][j].size() != part) throw runtime_error("the archive is damaged");
           put(e, F[i][j], done == 0, done + part == A.E[e].size);
@@ -656,6 +665,7 @@ static int doPack(Args& a) {
   const size_t data = (size_t)min<U64>(lim, total), piece = m.piece ? min(m.piece, lim) : lim;
   m.batch = lim;
   int th = plan(m, a, data, true);
+  const int photoTh = photoWorkers(a, m.photo, data * 4);
   fprintf(stderr, "Packing %s files, %s bytes, mode %s, %d worker%s\n",
           grouped(count_if(E.begin(), E.end(), [](auto& e) { return !e.kind; })).c_str(), grouped(total).c_str(),
           m.name.c_str(), th, th > 1 ? "s" : "");
@@ -680,14 +690,14 @@ static int doPack(Args& a) {
       const U64 base = gDone;
       vector<U8> z;
       for (int t = 1;; t++) {
-        z = packBatch(F, m, th);
+        z = media::pack(F, m, th, photoTh);
         if (const char* tst = getenv("GNM_TEST_FLIP")) {
           if (t == 1) z[z.size() * 2 / 3] ^= (U8)atoi(tst);
         }
         // the check: unpack this part again and compare it with the files as they are on disk now
         bool ok = false;
         try {
-          auto G = unpackBatch(z, th);
+          auto G = media::unpack(z, th, photoTh, FORMAT);
           ok = G.size() == F.size();
           for (size_t i = 0; ok && i < G.size(); i++) ok = G[i] == F[i];
         } catch (const Stopped&) {
@@ -742,8 +752,12 @@ static int doPack(Args& a) {
         total -= e.size;
         continue;
       }
+      if (e.size > piece && e.size <= lim) {  // a photo is only understood as a whole
+        auto s3 = s->read(0, 3);
+        e.whole = s3[0] == 0xFF && s3[1] == 0xD8 && s3[2] == 0xFF;
+      }
       for (U64 at = 0; at < e.size;) {
-        size_t n = (size_t)min<U64>(piece, e.size - at);
+        size_t n = (size_t)(e.whole ? e.size : min<U64>(piece, e.size - at));
         if (fill + n > lim) flush();
         auto d = s->read(at, n);
         e.crc = wrapx::crc(d.data(), d.size(), e.crc);
@@ -801,6 +815,12 @@ static int readThreads(const Args& a, Opened& A) {
   if (A.K.empty()) return 1;
   {
     auto z = A.block(0);
+    if (A.version >= 3) {
+      const media::Layout l = media::layout(z);
+      if (l.flags & 1) A.photoThreads = photoWorkers(a, l.bits, (size_t)big * 3);
+      z.erase(z.begin(), z.begin() + l.general);
+      if (l.flags == 1) return A.K.size() == 1 ? 1 : A.photoThreads;
+    }
     In q{z};
     int n = q.get(), f = q.get();
     size_t x = getV(q), y = getV(q);

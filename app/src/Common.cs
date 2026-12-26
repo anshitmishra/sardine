@@ -19,7 +19,7 @@ using System.Windows.Shell;
 using Microsoft.Win32;
 
 public static class Product {
-    public const string Name = "Sardine", Version = "1.0", Engine = "Brine", Line = "Packed tight. Nothing lost.",
+    public const string Name = "Sardine", Version = "1.2", Engine = "Brine", Line = "Packed tight. Nothing lost.",
                         Ext = ".ansh";
     public static string GitHub {
         get { return Res.Text("github.txt").Trim(); }

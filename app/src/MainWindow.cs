@@ -31,7 +31,8 @@ public class Row {
     public override string ToString() { return Name; }
 }
 
-public class MainWindow : Window {
+public partial class MainWindow : Window {
+    static readonly string[] PAGES = { "Compress", "Archive", "Videos", "History", "Settings", "About" };
     readonly FrameworkElement root;
     readonly Grid frame;
     JobView job;
@@ -64,13 +65,14 @@ public class MainWindow : Window {
         F<Image>("FileArt").Source = new DrawingImage(Art.FileIcon(false));
         F<TextBlock>("VersionText").Text =
             "Version " + Product.Version + ", with " + Product.Engine + " " + Product.Version;
-        foreach (var p in new[] { "Compress", "Archive", "History", "Settings", "About" }) {
+        foreach (var p in PAGES) {
             var q = p;
             F<RadioButton>("N" + p).Checked += (s, e) => Page(q);
         }
         Compress();
         Browse();
         SettingsPage();
+        VideoPage();
         On("Terms", () => {
             var t = new TextBox { Text = Res.Text("terms.txt"),
                                   IsReadOnly = true,
@@ -122,6 +124,9 @@ public class MainWindow : Window {
             if (Busy) {
                 e.Cancel = true;
                 job.AskStop();
+            } else if (shrinking) {
+                e.Cancel = true;
+                AskStopVideos(true);
             }
         };
         Closed += (s, e) => {
@@ -151,6 +156,8 @@ public class MainWindow : Window {
     public void Take(string[] f) {
         if (f.Length == 1 && IsArchive(f[0]))
             OpenArchive(f[0]);
+        else if (E("PVideos").Visibility == Visibility.Visible && !shrinking && f.All(IsVideo))
+            AddVideos(f);
         else {
             Go("Compress");
             AddItems(f);
@@ -158,20 +165,21 @@ public class MainWindow : Window {
     }
     void Go(string p) { F<RadioButton>("N" + p).IsChecked = true; }
     void Page(string p) {
-        foreach (var q in new[] { "Compress", "Archive", "History", "Settings", "About" }) Vis(E("P" + q), q == p);
+        foreach (var q in PAGES) Vis(E("P" + q), q == p);
         Ui.FadeIn(E("P" + p));
         if (p == "History") Past();
+        if (p == "Videos") LookForTools();
     }
     JobView NewJob(string back) {
         job = new JobView(this);
         F<Border>("JobLayer").Child = job;
         Vis(E("JobLayer"), true);
-        foreach (var n in new[] { "NCompress", "NArchive", "NHistory", "NSettings", "NAbout" }) E(n).IsEnabled = false;
+        foreach (var n in PAGES.Select(x => "N" + x)) E(n).IsEnabled = false;
         Action off = () => {
             Vis(E("JobLayer"), false);
             F<Border>("JobLayer").Child = null;
             job = null;
-            foreach (var n in new[] { "NCompress", "NArchive", "NHistory", "NSettings", "NAbout" })
+            foreach (var n in PAGES.Select(x => "N" + x))
                 E(n).IsEnabled = true;
         };
         job.Closed += off;

@@ -10,12 +10,13 @@ struct Mode {
   int slim;
   bool share;
   int grow;
+  int photo;  // size of the tables of the photo coder
 };  // grow: packed data may become at most this many times larger when taken apart   // starter: bytes of built-in
     // knowledge a group may read first; share: groups may copy from each other (then they are unpacked one after
     // another); piece: largest stream one worker handles, 0 = no limit
-static const Mode MODES[3] = {{"fast", 16, 16, 3, -1, 12000, 0, 24u << 20, 2u << 20, 1, false, 6},
-                              {"normal", 64, 16, 4, 0, 24000, 120000, 32u << 20, 4u << 20, 1, false, 25},
-                              {"best", 128, 17, 4, 8, 170000, ~(size_t)0, 32u << 20, 0, 0, true, 100000}};
+static const Mode MODES[3] = {{"fast", 16, 16, 3, -1, 12000, 0, 24u << 20, 2u << 20, 1, false, 6, 16},
+                              {"normal", 64, 16, 4, 0, 24000, 120000, 32u << 20, 4u << 20, 1, false, 25, 18},
+                              {"best", 128, 17, 4, 8, 170000, ~(size_t)0, 32u << 20, 0, 0, true, 100000, 20}};
 struct Item {
   vector<U8> d;
   U32 stride = 0;

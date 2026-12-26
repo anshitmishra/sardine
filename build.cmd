@@ -23,7 +23,7 @@ echo [2/4] Icons
 build\obj\makeart.exe brand build\obj\sheet.png || exit /b 1
 
 echo [3/4] Sardine, the app
-%CSC% %LOOK% /out:build\Sardine.exe /res:app\assets\main.xaml,main.xaml %SHARED% app\src\Sheet.cs app\src\JobView.cs app\src\MainWindow.cs app\src\JobWindow.cs app\src\Program.cs || exit /b 1
+%CSC% %LOOK% /out:build\Sardine.exe /res:app\assets\main.xaml,main.xaml %SHARED% app\src\Sheet.cs app\src\JobView.cs app\src\MainWindow.cs app\src\VideoTools.cs app\src\VideoShrinker.cs app\src\VideoPage.cs app\src\CompareWindow.cs /r:Microsoft.VisualBasic.dll app\src\JobWindow.cs app\src\Program.cs || exit /b 1
 
 echo [4/4] Installer
 %CSC% %LOOK% /out:build\obj\Uninstall.exe %SHARED% app\setup\*.cs || exit /b 1

@@ -16,6 +16,29 @@ A small amount of sample text and program code is built in. The predictor can re
 
 Unpacking makes the same predictions in the same order. That is why it is about as slow as packing without the search for a model.
 
+## Photos
+
+A JPEG file holds blocks of 8 x 8 numbers, packed with Huffman codes. `jpeg.h` undoes the Huffman codes and codes the numbers better:
+
+1. **Read and rebuild.** The file is rebuilt from its numbers at once. If one byte differs, the photo is treated like any other file. Ordinary and progressive JPEG files are understood.
+2. **Predict.** For each number, twelve contexts look at the blocks above, to the left and one step further, at the numbers of the same block that are already known, and at the other colours. The inside of a block comes first, then its first row and column: these can be calculated from the edge of the neighbouring block, because a picture seldom jumps there. The average brightness comes last.
+3. **Learn across photos.** Photos are coded in up to eight streams side by side. Within a stream, each photo starts with what the earlier ones taught.
+
+The ideas of predicting block edges and of rebuilding the file exactly are known from packJPG and Lepton; the code here is our own.
+
+Data that the engine cannot shrink, such as video, is recognised from samples and stored as it is (`media.h`).
+
+## Videos
+
+`VideoShrinker.cs` steers FFmpeg; the encoder is SVT-AV1, the measure is VMAF.
+
+1. Up to three short samples are encoded with different strengths until the strongest one is found that averages at least 96 of 100, with the weakest twentieth of the pictures not below 91.
+2. If the samples promise less than 15%, the video is left alone.
+3. The whole video is encoded in 10-bit colour with the original time of every picture.
+4. The copy must have the same number of pictures at the same times, the same sound data, no decoding errors, and enough quality over its whole length. Otherwise it is encoded again more carefully, or thrown away.
+
+One strength for the whole video is enough: in tests on two long phone videos, choosing the strength piece by piece saved nothing.
+
 ## Password protection
 
 `lock.h` turns the password into a key with scrypt (RFC 7914; N = 65,536, r = 8, p = 2) and a random salt for each archive. The archive is encrypted in pieces of 64 KB with ChaCha20-Poly1305 (RFC 8439). Changed, moved, missing or cut-off pieces are noticed. `tests/lock.cpp` checks the code against the published examples. It has not been reviewed by an outside expert.
